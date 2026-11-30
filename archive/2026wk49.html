@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026wk49 News Summary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #f0f4f8;
+            color: #1e293b;
+            font-family: 'Noto Sans TC', system-ui, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .page-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-shrink: 0;
+        }
+        .header-logo {
+            width: 28px; height: 28px;
+            background: #1e40af;
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 0.85rem; font-weight: 800;
+        }
+        .header-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .header-subtitle {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        .history-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+        .week-pill {
+            display: inline-block;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            background: #f8fafc;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .week-pill:hover { border-color: #1e40af; color: #1e40af; background: #eff6ff; }
+        .week-pill.active { background: #1e40af; color: #fff; border-color: #1e40af; }
+        .header-date { font-size: 0.72rem; color: #94a3b8; flex-shrink: 0; }
+
+        /* ── Grid ── */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            padding: 1rem 1.25rem 1.5rem;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        .news-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        /* ── Cat header ── */
+        .cat-header {
+            background: #fff;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-top: 3px solid var(--cat-color);
+        }
+        .cat-meta { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.4rem; }
+        .cat-icon { font-size: 1rem; line-height: 1; }
+        .cat-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; color: var(--cat-color); }
+        .cat-count {
+            margin-left: auto;
+            background: var(--cat-color); color: #fff;
+            font-size: 0.65rem; font-weight: 700;
+            padding: 0.1rem 0.45rem; border-radius: 12px;
+        }
+        .cat-summary { font-size: 0.82rem; font-weight: 600; color: #334155; line-height: 1.45; }
+
+        /* ── AI insight ── */
+        .ai-insight {
+            background: var(--cat-bg);
+            border: 1px solid var(--cat-border);
+            border-left: 3px solid var(--cat-color);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+        }
+        .ai-label { font-size: 0.65rem; font-weight: 800; color: var(--cat-color); letter-spacing: 0.8px; margin-bottom: 0.3rem; }
+        .ai-text { font-size: 0.8rem; color: #374151; line-height: 1.6; }
+
+        /* ── News items ── */
+        .news-item {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid var(--cat-color);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+            transition: box-shadow 0.15s, transform 0.15s;
+        }
+        .news-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.09); transform: translateY(-1px); }
+        .news-row {
+            display: flex; align-items: flex-start;
+            justify-content: space-between; gap: 0.4rem; margin-bottom: 0.35rem;
+        }
+        .news-title { font-size: 0.88rem; font-weight: 700; color: #1e293b; line-height: 1.4; flex: 1; }
+        .link-btn {
+            flex-shrink: 0;
+            background: var(--cat-bg); color: var(--cat-color);
+            border: 1px solid var(--cat-border);
+            padding: 0.15rem 0.45rem; border-radius: 4px;
+            font-size: 0.63rem; font-weight: 600;
+            text-decoration: none; white-space: nowrap; transition: all 0.15s;
+        }
+        .link-btn:hover { background: var(--cat-color); color: #fff; }
+        .news-body {
+            font-size: 0.78rem; color: #4b5563; line-height: 1.65;
+            display: -webkit-box; -webkit-line-clamp: 5;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .news-time {
+            display: inline-block; margin-top: 0.4rem;
+            font-size: 0.62rem; color: #94a3b8;
+            background: #f1f5f9; padding: 0.1rem 0.4rem; border-radius: 3px;
+        }
+        .no-news { font-size: 0.8rem; color: #94a3b8; padding: 0.5rem; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) { .news-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) {
+            .news-grid { grid-template-columns: 1fr; padding: 0.75rem; }
+            .page-header { flex-wrap: wrap; }
+        }
+        @media print { body { background: #fff; } .page-header { box-shadow: none; position: static; } }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <div class="header-brand">
+            <div class="header-logo">N</div>
+            <div>
+                <div class="header-title">ASUS News Intelligence</div>
+                <div class="header-subtitle">2026wk49 · PC 產業週報</div>
+            </div>
+        </div>
+        <div class="history-nav"><a href="2026wk49.html" class="week-pill active">2026wk49</a><a href="2026wk48.html" class="week-pill">2026wk48</a><a href="2026wk47.html" class="week-pill">2026wk47</a><a href="2026wk46.html" class="week-pill">2026wk46</a><a href="2026wk45.html" class="week-pill">2026wk45</a><a href="2026wk44.html" class="week-pill">2026wk44</a><a href="2026wk43.html" class="week-pill">2026wk43</a><a href="2026wk42.html" class="week-pill">2026wk42</a></div>
+        <div class="header-date">2026-11-30 更新</div>
+    </div>
+    <div class="news-grid"><div class="news-col" style="--cat-color:#b45309; --cat-bg:rgba(180,83,9,0.06); --cat-border:rgba(180,83,9,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">📈</span>
+                        <span class="cat-label">國際經濟</span>
+                        <span class="cat-count">2</span>
+                    </div>
+                    <div class="cat-summary">全球政經變局與利率調整牽動市場 國際經濟景氣展望轉趨保守且持續面臨升息壓力</div>
+                </div>
+                
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">美國政局、升息添變數 台經院：廠商景氣展望轉趨保守</h4>
+                                
+                            </div>
+                            <p class="news-body">AI需求持續支撐台灣經濟成長，但受美國期中選舉後政策不確定性及聯準會升息壓力影響，企業對未來景氣轉趨保守。10月製造業、服務業景氣測驗點同步下滑，營建業則小幅回升。台經院認為，短期AI投資仍支撐半導體及AI伺服器需求，後續需觀察2027年外銷訂單與AI投資動能是否延續。</p>
+                            <span class="news-time">2026-11-25</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">韓國央行升息1碼至2年新高　今年經濟成長預測上修至3.9%</h4>
+                                <a href="https://tw.news.yahoo.com/%E9%9F%93%E5%9C%8B%E5%A4%AE%E8%A1%8C%E5%8D%87%E6%81%AF1%E7%A2%BC%E8%87%B32%E5%B9%B4%E6%96%B0%E9%AB%98-%E4%BB%8A%E5%B9%B4%E7%B6%93%E6%BF%9F%E6%88%90%E9%95%B7%E9%A0%90%E6%B8%AC%E4%B8%8A%E4%BF%AE%E8%87%B33-9-071526040.html" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">韓國央行將基準利率調升1碼至3.25%，創兩年新高，主要受惠於AI基礎建設投資帶動半導體出口，經濟成長強勁且通膨壓力持續。央行同步上修2026年GDP成長預測至3.9%（原3.3%），並暗示未來仍有進一步升息空間。惟家庭債務已逾2,000兆韓元，升息恐進一步增加借貸成本，加重內需壓力。</p>
+                            <span class="news-time">2026-11-26</span>
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#0369a1; --cat-bg:rgba(3,105,161,0.06); --cat-border:rgba(3,105,161,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">💻</span>
+                        <span class="cat-label">PC產業</span>
+                        <span class="cat-count">1</span>
+                    </div>
+                    <div class="cat-summary">科技大廠成功避開關稅衝擊持續深化全球多元布局策略</div>
+                </div>
+                
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">科技業躲過 301 關稅 PC 品牌廠：持續多元布局</h4>
+                                <a href="https://money.udn.com/money/story/5612/9904664?dark_mode=1" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">美國新301關稅政策出爐，耳機、鋰離子電池、基地台、印表機、電視及電玩主機未列入豁免清單，惟相關產品多由中國大陸工廠出口，台廠營運主力PC及AI伺服器仍屬豁免範圍。宏碁（2353）、神達均表示，已透過多元產能布局因應關稅變局，整體衝擊有限。</p>
+                            <span class="news-time">2026-11-27</span>
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#6d28d9; --cat-bg:rgba(109,40,217,0.06); --cat-border:rgba(109,40,217,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">⚙️</span>
+                        <span class="cat-label">上游廠商動態</span>
+                        <span class="cat-count">3</span>
+                    </div>
+                    <div class="cat-summary">半導體上游需求強勁推動晶片價格上漲與AI商機擴大</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">先進製程晶片供不應求雖確保了AI PC的晶片供應無虞，助益華碩持續深化AI筆電布局，但上游零組件的價格波動仍對整體市場與成本控管帶來潛在挑戰，需密切關注。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">台積電注入強心針，AI 長期看好先進製程持續供不應求</h4>
+                                <a href="https://technews.tw/2026/11/23/tsmc-boosts-ai-long-term-outlook-advanced-process-supply-shortages/" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">面對市場對AI前景的疑慮與全球股市重創，台積電表示全球AI需求與日俱增，長期展望持續看好。隨著應用場景擴大，市場對先進製程技術的需求依然強勁，產能持續供不應求。儘管總經環境帶來挑戰，台積電憑藉技術優勢持續支撐半導體核心地位。</p>
+                            
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">晶片2027年「續漲」成必然　半導體成長主力日益偏向價格</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000775468_1OA5O4IV505KG89UIOP94" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">受晶圓代工確定漲價及封測成本上升預期影響，IC設計業者預計2027年將持續調漲晶片價格。雖然半導體產值持續攀升，但成長主要來自晶片漲價，而非出貨量大幅增加，且AI需求排擠其他應用產能，導致PC周邊晶片等需求受到影響。市場提醒，若未來供需恢復平衡、晶片價格回落，但終端需求尚未復甦，半導體產值成長恐面臨停滯甚至反轉。</p>
+                            <span class="news-time">2026-11-23</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">1.2ZB 商機浮現 SanDisk：NAND 未見下修風險</h4>
+                                <a href="https://money.udn.com/money/story/11162/9902263?dark_mode=1" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">全球五大NAND Flash原廠之一的晟碟（SanDisk）近日在投資人會議釋出強烈正向訊息，強調人工智慧（AI）衍生的三大儲存需求持續暢旺，重申2030年AI資料中心NAND Flash市場規模上看1.2ZB（澤位元組）預估，目前看不到下修風險，且新興應用甚至有望帶來額外成長動能。</p>
+                            <span class="news-time">2026-11-26</span>
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#047857; --cat-bg:rgba(4,120,87,0.06); --cat-border:rgba(4,120,87,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">🏷️</span>
+                        <span class="cat-label">各品牌廠動態</span>
+                        <span class="cat-count">2</span>
+                    </div>
+                    <div class="cat-summary">宏碁庫存高漲面臨跌價損失壓力同時聯想積極搶進商用AI市場</div>
+                </div>
+                
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">宏碁存貨逼近千億元，年增 81%、前三季跌價損失達 37 億元</h4>
+                                <a href="https://finance.technews.tw/2026/11/26/acer-stock/" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">宏碁前三季營收年增24%、稅後淨利年增84.8%，營運表現亮眼，但存貨水位同步攀升，第三季底達973億元，年增81%，其中原料存貨大增160%。存貨增加也帶動資金壓力，短期借款年增逾四倍，前三季營業現金流出擴大至246億元，存貨跌價損失更達37.35億元。後續需留意高庫存去化、跌價損失及營運資金壓力。</p>
+                            <span class="news-time">2026 年 11 </span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">企業 AI 入口大戰開打 聯想商用 PC 預裝 ChatGPT</h4>
+                                <a href="https://money.udn.com/money/story/5604/9908302?dark_mode=1" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">聯想成為首家在部分 Windows 11 商用電腦預裝 ChatGPT 的 PC 廠商，符合資格的企業用戶最高可獲每席位 100 美元優惠額度。此舉將 AI 服務直接整合至 PC 出廠配置，降低企業導入門檻，也使 PC 廠商從硬體供應商進一步成為 AI 服務入口。現階段預裝範圍以商用機種為主，尚未確認是否擴展至消費級產品。</p>
+                            <span class="news-time">2026-11-29</span>
+                        </div>
+                        </div></div>
+</body>
+</html>
