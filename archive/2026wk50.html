@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026wk50 News Summary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #f0f4f8;
+            color: #1e293b;
+            font-family: 'Noto Sans TC', system-ui, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .page-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-shrink: 0;
+        }
+        .header-logo {
+            width: 28px; height: 28px;
+            background: #1e40af;
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 0.85rem; font-weight: 800;
+        }
+        .header-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .header-subtitle {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        .history-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+        .week-pill {
+            display: inline-block;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            background: #f8fafc;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .week-pill:hover { border-color: #1e40af; color: #1e40af; background: #eff6ff; }
+        .week-pill.active { background: #1e40af; color: #fff; border-color: #1e40af; }
+        .header-date { font-size: 0.72rem; color: #94a3b8; flex-shrink: 0; }
+
+        /* ── Grid ── */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            padding: 1rem 1.25rem 1.5rem;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        .news-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        /* ── Cat header ── */
+        .cat-header {
+            background: #fff;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-top: 3px solid var(--cat-color);
+        }
+        .cat-meta { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.4rem; }
+        .cat-icon { font-size: 1rem; line-height: 1; }
+        .cat-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; color: var(--cat-color); }
+        .cat-count {
+            margin-left: auto;
+            background: var(--cat-color); color: #fff;
+            font-size: 0.65rem; font-weight: 700;
+            padding: 0.1rem 0.45rem; border-radius: 12px;
+        }
+        .cat-summary { font-size: 0.82rem; font-weight: 600; color: #334155; line-height: 1.45; }
+
+        /* ── AI insight ── */
+        .ai-insight {
+            background: var(--cat-bg);
+            border: 1px solid var(--cat-border);
+            border-left: 3px solid var(--cat-color);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+        }
+        .ai-label { font-size: 0.65rem; font-weight: 800; color: var(--cat-color); letter-spacing: 0.8px; margin-bottom: 0.3rem; }
+        .ai-text { font-size: 0.8rem; color: #374151; line-height: 1.6; }
+
+        /* ── News items ── */
+        .news-item {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid var(--cat-color);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+            transition: box-shadow 0.15s, transform 0.15s;
+        }
+        .news-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.09); transform: translateY(-1px); }
+        .news-row {
+            display: flex; align-items: flex-start;
+            justify-content: space-between; gap: 0.4rem; margin-bottom: 0.35rem;
+        }
+        .news-title { font-size: 0.88rem; font-weight: 700; color: #1e293b; line-height: 1.4; flex: 1; }
+        .link-btn {
+            flex-shrink: 0;
+            background: var(--cat-bg); color: var(--cat-color);
+            border: 1px solid var(--cat-border);
+            padding: 0.15rem 0.45rem; border-radius: 4px;
+            font-size: 0.63rem; font-weight: 600;
+            text-decoration: none; white-space: nowrap; transition: all 0.15s;
+        }
+        .link-btn:hover { background: var(--cat-color); color: #fff; }
+        .news-body {
+            font-size: 0.78rem; color: #4b5563; line-height: 1.65;
+            display: -webkit-box; -webkit-line-clamp: 5;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .news-time {
+            display: inline-block; margin-top: 0.4rem;
+            font-size: 0.62rem; color: #94a3b8;
+            background: #f1f5f9; padding: 0.1rem 0.4rem; border-radius: 3px;
+        }
+        .no-news { font-size: 0.8rem; color: #94a3b8; padding: 0.5rem; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) { .news-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) {
+            .news-grid { grid-template-columns: 1fr; padding: 0.75rem; }
+            .page-header { flex-wrap: wrap; }
+        }
+        @media print { body { background: #fff; } .page-header { box-shadow: none; position: static; } }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <div class="header-brand">
+            <div class="header-logo">N</div>
+            <div>
+                <div class="header-title">ASUS News Intelligence</div>
+                <div class="header-subtitle">2026wk50 · PC 產業週報</div>
+            </div>
+        </div>
+        <div class="history-nav"><a href="2026wk50.html" class="week-pill active">2026wk50</a><a href="2026wk49.html" class="week-pill">2026wk49</a><a href="2026wk48.html" class="week-pill">2026wk48</a><a href="2026wk47.html" class="week-pill">2026wk47</a><a href="2026wk46.html" class="week-pill">2026wk46</a><a href="2026wk45.html" class="week-pill">2026wk45</a><a href="2026wk44.html" class="week-pill">2026wk44</a><a href="2026wk43.html" class="week-pill">2026wk43</a></div>
+        <div class="header-date">2026-12-07 更新</div>
+    </div>
+    <div class="news-grid"><div class="news-col" style="--cat-color:#b45309; --cat-bg:rgba(180,83,9,0.06); --cat-border:rgba(180,83,9,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">📈</span>
+                        <span class="cat-label">國際經濟</span>
+                        <span class="cat-count">2</span>
+                    </div>
+                    <div class="cat-summary">全球經濟格局面臨長期轉折點而韓國短期數據則預示改善契機</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">儘管新興亞太市場的數位化紅利與中產階級擴張為華碩帶來長期業務拓展機遇，但南韓製造端反映的零組件成本上揚與終端需求趨緩，短期內仍將對全球筆電市場構成毛利壓力。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">《國際經濟》全球經濟版圖2034迎分水嶺</h4>
+                                <a href="https://ww2.money-link.com.tw/realtimenews/NewsContent.aspx?SN=6376351001&PU=0005" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">智庫報告預測，新興經濟體占全球GDP比重將於2034年突破百分之五十並超越已開發經濟體，其中印度與中國等亞洲國家的經濟成長將成為全球主要推動力。這項經濟重心的轉移將為全球政策制定帶來深遠影響。</p>
+                            <span class="news-time">2026-12-01</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">《國際經濟》韓10月經濟數據示警11月可望改善</h4>
+                                <a href="https://wantrich.chinatimes.com/news/20261130900113-420201" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">韓國10月工業生產、零售銷售與設備投資同步下滑，創下數月來最大單月跌幅，主要是受到前期基期較高以及電子產品銷售不佳所影響。不過韓國政府預期，11月出口將保持穩健，有望帶動整體生產與消費支出數據回升。</p>
+                            
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#0369a1; --cat-bg:rgba(3,105,161,0.06); --cat-border:rgba(3,105,161,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">💻</span>
+                        <span class="cat-label">PC產業</span>
+                        <span class="cat-count">4</span>
+                    </div>
+                    <div class="cat-summary">高通新處理器與新唐AI布局推動PC產業技術升級未來出貨保持穩健</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">綜合本週產業動態，2奈米次代處理器與Edge AI微控制器等硬體升級正加速驅動AI PC效能與續航突破，在整體筆電市場溫和成長的基調下，將助益華碩深化高階布局、優化成本結構，並透過生態系周邊拓展進一步擴大市佔與獲利空間。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">高通下代 Snapdragon X 處理器曝光！傳 2027 年秋季登場，首採台積電 2nm 製程？</h4>
+                                <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE5wOVR2bTVJVXNIQldTT2M4ZkQ1M2VoZEpLaktEdkVQWjQxR2dTY0dLUk5GN2hxNko3R1JlbzdWV0xDdTQ2cDctRmlfYjVlT21yR0lqS2tJZjA3VGVBVUctZTRVdl9uMWJpa1pOR21wcHVXaTN2UzZ6UHhzT1N2Zw?oc=5" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">市場傳出高通將於2027年秋季推出下一代Snapdragon X系列處理器，並有望首次採用台積電先進的2奈米製程技術。這顯示高通積極布局PC處理器市場，持續推進晶片效能與製程升級。</p>
+                            <span class="news-time">Mon, 07 De</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">Ugreen 鋁合金筆記型電腦支撐架 散熱增高架合</h4>
+                                <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTE9QLWpRSEdGZUxDTDJBMnREMEtUdU1GUHAwQS1MeUxFNERRVU9OVkFFaU1BbVJFd2I1WGRrNWk4Rkp2NGR2bVZRV1FkM3MtRjNpZFM4eWdnMFZsZHc?oc=5" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">綠聯近期推出專為筆電設計的鋁合金支撐架兼散熱增高架，旨在提升筆電使用時的散熱效率與人體工學角度。這類周邊配件有助於改善長時間使用筆電的散熱表現與頸椎舒適度。</p>
+                            <span class="news-time">Sun, 06 De</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">新唐科技領跑AI MCU布局 瞄準AI基礎設施與實體AI的應用</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000774994_ZB284L7FL4MA2N3W83B0Q" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">新唐科技總經理賴昭銘表示，隨著Edge AI與Physical AI應用加速普及，公司正積極布局AI伺服器、BMC以及AI PC等相關MCU與SoC產品線。新唐透過多元的晶片解決方案，搶攻端側AI與伺服器電源散熱管理商機。</p>
+                            <span class="news-time">2026-12-01</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">5年展望：2026~2031年全球NB出貨預估CAGR約2%</h4>
+                                <a href="https://www.digitimes.com.tw/tech/rpt/rpt_show.asp?v=20261127-405" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">DIGITIMES研究預估，2026至2031年全球筆記型電腦出貨量複合年成長率約為2%。隨著AI應用持續普及，市場預期全球NB出貨量將在2030年突破1.8億台，帶動筆電市場迎來溫和復甦。</p>
+                            <span class="news-time">2026-11-27</span>
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#6d28d9; --cat-bg:rgba(109,40,217,0.06); --cat-border:rgba(109,40,217,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">⚙️</span>
+                        <span class="cat-label">上游廠商動態</span>
+                        <span class="cat-count">5</span>
+                    </div>
+                    <div class="cat-summary">AI晶片需求驅動半導體成長但地緣政治與客戶集中風險加劇</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">綜合本週上游動態，記憶體與邏輯晶片需求強勁導致成本波動，對筆電產業的物料成本與毛利率帶來壓力；然而，供應鏈技術升級與伺服器業務的穩定，仍有利於華碩鞏固高階AI PC市場的競爭優勢。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">晶片業者尋求降低對輝達依賴，SK 海力士、台積電面臨營收集中風險</h4>
+                                <a href="https://technews.tw/2026/12/07/chipmakers-seek-to-reduce-dependence-on-nvidia/" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">輝達面臨企業治理與銷售調查等風波，凸顯出SK海力士與台積電等主要晶片供應商過度依賴單一客戶的營收集中風險。輝達憑藉龐大市佔與自行開發晶片的潛力，在供應鏈中持續保有強大的定價優勢與主導地位。</p>
+                            
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">被美半導體出口管制卡死  SK 海力士放棄紐約設廠</h4>
+                                <a href="https://technews.tw/2026/12/07/sk-hynix-drops-plans-for-45-billion-chip-factory-in-new-york/" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">SK海力士子公司Solidigm因美國出口管制卡關且遲遲未獲准設備輸出，加上NAND Flash市場景氣降溫，已正式放棄原定在紐約州斥資450億美元的晶圓廠興建計畫。此舉突顯美中科技戰與記憶體需求波動對跨國半導體投資造成的巨大阻礙。</p>
+                            
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">傳遭 Nvidia 要求暫停 AI 伺服器出貨，仁寶、華碩發重訊澄清</h4>
+                                <a href="https://finance.technews.tw/2026/12/06/nvidia-ai-server-compal-asus-2/" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">外媒報導輝達要求仁寶與華碩暫停AI伺服器出貨，兩家公司隨即發布重訊澄清，強調營運與出貨皆正常並遵循出口規範。此事件凸顯美國出口管制對台灣AI供應鏈帶來的敏感度，但目前業者已正式否認傳聞。</p>
+                            
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">凌航：終端應用「記憶體」全面降配 改寫產業競爭力焦點</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000776501_CAU63OEIL6G8T82OMNVLN" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">隨著AI應用需求持續擴展，相關晶片與伺服器供應鏈正積極調整產能與技術布局。各大廠在AI硬體與記憶體技術的競賽也進一步推動了產業結構的轉型與升級。</p>
+                            <span class="news-time">2026-12-01</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">AI 旺  2027 年全球半導體銷售額有望首破 2 兆美元</h4>
+                                <a href="https://technews.tw/2026/12/02/ai-boom-global-semiconductor-sales-exceed-2-trillion-first-time-2027/" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">受惠於強勁的AI需求與資料中心投資，世界半導體貿易統計協會（WSTS）大幅上修全球半導體市場規模。預估2026年銷售額將首度衝破1兆美元，2027年更將進一步突破2兆美元大關，創下歷史新高。</p>
+                            
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#047857; --cat-bg:rgba(4,120,87,0.06); --cat-border:rgba(4,120,87,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">🏷️</span>
+                        <span class="cat-label">各品牌廠動態</span>
+                        <span class="cat-count">2</span>
+                    </div>
+                    <div class="cat-summary">各大品牌廠動態聚焦蘋果未來產品佈局與三星調整先進製程產能策略</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">綜合本週動態，蘋果低價策略與AI需求推升的零組件成本壓力雙夾擊，促使筆電市場競爭更趨白熱化；華碩須深化中低階產品的性價比優勢，並嚴控供應鏈成本以鞏固市佔。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">Apple 2027 年產品發佈計劃 入門系列將率先登場</h4>
+                                <a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxQNkRIbEtGSVIxaWE4UW5vQWItdEVEampVdTdDZ2pSZ0p5R0xMX0twdjZjQm9OVFdYQmUzUFZKTFJENi1TMVNveDM1LURjX1lHRnZnYy1ORHhFMXdUUXlBWjFETllBdTFhY09wSEJOOVlUcm9sb040WmZVeEVlRWxSUFltZmZSV2c?oc=5" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">蘋果近期流出2027年的產品發佈規劃，其中入門系列產品預計將會率先登場。這項策略顯示蘋果正積極調整產品線節奏，試圖透過親民價格的裝置搶攻更多市佔率。</p>
+                            <span class="news-time">Sun, 06 De</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">三星11萬片晶圓代工預定產能轉往DRAM 先進製程產能集中台積電態勢加劇</h4>
+                                <a href="https://www.digitimes.com.tw/tech/rpt/rpt_show.asp?cnlid=3&cat=ICM&v=20261130-409&n=1" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">DIGITIMES報導指出，2026年至2030年間半導體與DRAM產業因應AI需求持續調整產能與技術布局。各大廠在先進製程及相關應用上的投資成為市場關注重點。</p>
+                            <span class="news-time">2026-11-30</span>
+                        </div>
+                        </div></div>
+</body>
+</html>
