@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026wk51 News Summary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #f0f4f8;
+            color: #1e293b;
+            font-family: 'Noto Sans TC', system-ui, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .page-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-shrink: 0;
+        }
+        .header-logo {
+            width: 28px; height: 28px;
+            background: #1e40af;
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 0.85rem; font-weight: 800;
+        }
+        .header-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .header-subtitle {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        .history-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+        .week-pill {
+            display: inline-block;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            background: #f8fafc;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .week-pill:hover { border-color: #1e40af; color: #1e40af; background: #eff6ff; }
+        .week-pill.active { background: #1e40af; color: #fff; border-color: #1e40af; }
+        .header-date { font-size: 0.72rem; color: #94a3b8; flex-shrink: 0; }
+
+        /* ── Grid ── */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            padding: 1rem 1.25rem 1.5rem;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        .news-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        /* ── Cat header ── */
+        .cat-header {
+            background: #fff;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-top: 3px solid var(--cat-color);
+        }
+        .cat-meta { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.4rem; }
+        .cat-icon { font-size: 1rem; line-height: 1; }
+        .cat-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; color: var(--cat-color); }
+        .cat-count {
+            margin-left: auto;
+            background: var(--cat-color); color: #fff;
+            font-size: 0.65rem; font-weight: 700;
+            padding: 0.1rem 0.45rem; border-radius: 12px;
+        }
+        .cat-summary { font-size: 0.82rem; font-weight: 600; color: #334155; line-height: 1.45; }
+
+        /* ── AI insight ── */
+        .ai-insight {
+            background: var(--cat-bg);
+            border: 1px solid var(--cat-border);
+            border-left: 3px solid var(--cat-color);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+        }
+        .ai-label { font-size: 0.65rem; font-weight: 800; color: var(--cat-color); letter-spacing: 0.8px; margin-bottom: 0.3rem; }
+        .ai-text { font-size: 0.8rem; color: #374151; line-height: 1.6; }
+
+        /* ── News items ── */
+        .news-item {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid var(--cat-color);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+            transition: box-shadow 0.15s, transform 0.15s;
+        }
+        .news-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.09); transform: translateY(-1px); }
+        .news-row {
+            display: flex; align-items: flex-start;
+            justify-content: space-between; gap: 0.4rem; margin-bottom: 0.35rem;
+        }
+        .news-title { font-size: 0.88rem; font-weight: 700; color: #1e293b; line-height: 1.4; flex: 1; }
+        .link-btn {
+            flex-shrink: 0;
+            background: var(--cat-bg); color: var(--cat-color);
+            border: 1px solid var(--cat-border);
+            padding: 0.15rem 0.45rem; border-radius: 4px;
+            font-size: 0.63rem; font-weight: 600;
+            text-decoration: none; white-space: nowrap; transition: all 0.15s;
+        }
+        .link-btn:hover { background: var(--cat-color); color: #fff; }
+        .news-body {
+            font-size: 0.78rem; color: #4b5563; line-height: 1.65;
+            display: -webkit-box; -webkit-line-clamp: 5;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .news-time {
+            display: inline-block; margin-top: 0.4rem;
+            font-size: 0.62rem; color: #94a3b8;
+            background: #f1f5f9; padding: 0.1rem 0.4rem; border-radius: 3px;
+        }
+        .no-news { font-size: 0.8rem; color: #94a3b8; padding: 0.5rem; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) { .news-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) {
+            .news-grid { grid-template-columns: 1fr; padding: 0.75rem; }
+            .page-header { flex-wrap: wrap; }
+        }
+        @media print { body { background: #fff; } .page-header { box-shadow: none; position: static; } }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <div class="header-brand">
+            <div class="header-logo">N</div>
+            <div>
+                <div class="header-title">ASUS News Intelligence</div>
+                <div class="header-subtitle">2026wk51 · PC 產業週報</div>
+            </div>
+        </div>
+        <div class="history-nav"><a href="2026wk51.html" class="week-pill active">2026wk51</a><a href="2026wk50.html" class="week-pill">2026wk50</a><a href="2026wk49.html" class="week-pill">2026wk49</a><a href="2026wk48.html" class="week-pill">2026wk48</a><a href="2026wk47.html" class="week-pill">2026wk47</a><a href="2026wk46.html" class="week-pill">2026wk46</a><a href="2026wk45.html" class="week-pill">2026wk45</a><a href="2026wk44.html" class="week-pill">2026wk44</a></div>
+        <div class="header-date">2026-12-14 更新</div>
+    </div>
+    <div class="news-grid"><div class="news-col" style="--cat-color:#b45309; --cat-bg:rgba(180,83,9,0.06); --cat-border:rgba(180,83,9,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">📈</span>
+                        <span class="cat-label">國際經濟</span>
+                        <span class="cat-count">1</span>
+                    </div>
+                    <div class="cat-summary">聯準會對抗通膨持續升息並預告明年動向</div>
+                </div>
+                
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">力抗通膨 Fed升息1碼 明年可能升2至3碼</h4>
+                                <a href="https://udn.com/news/story/6811/9933234" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">美國 Fed 決議升息一碼，將聯邦基金利率調升至 4%–4.25%，並釋出偏鷹派訊號，顯示通膨壓力仍高，高利率可能維持至明年底。官員預估 2027 年仍將升息 2–3 碼，市場亦預期明年 1 月可能再度升息。</p>
+                            <span class="news-time">2026-12-11</span>
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#0369a1; --cat-bg:rgba(3,105,161,0.06); --cat-border:rgba(3,105,161,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">💻</span>
+                        <span class="cat-label">PC產業</span>
+                        <span class="cat-count">2</span>
+                    </div>
+                    <div class="cat-summary">AI PC技術持續推動普及但消費旺季需求熄火致使第四季筆電出貨轉趨保守</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">儘管第四季筆電市場面臨短期需求下修與出貨動能放緩的挑戰，華碩仍透過導入 Wildcat Lake 平台與高效能 NPU 加速 AI PC 產品規格升級，有助於鞏固高階市場地位、優化毛利結構並驅動換機需求。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">從螢火到星河 Wildcat Lake點亮AI PC普及之路</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?CnlID=13&id=0000777123_V4W2VBEJ1SD41M4WI7FX8" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">Intel 推出 Wildcat Lake 處理器，採用 18A 製程與異質架構，提供最高 40 TOPS AI 算力，並透過 Firefly 螢火蟲計畫導入手機供應鏈的高整合設計，降低主流 AI PC 成本、提升輕薄與續航表現。預計 2026 年 Q2 上市，鎖定學生及一般消費市場，加速端側 AI 普及。</p>
+                            <span class="news-time">2026-12-10</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">產銷調查：消費旺季需求熄火 4Q26全球NB出貨將季減3.9％</h4>
+                                <a href="https://www.digitimes.com.tw/tech/rpt/rpt_show.asp?cnlid=3&cat=CMP&v=20261208-426&n=1" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">DIGITIMES 預估 2026 年 Q4 全球 NB 出貨將季減 3.9%、跌破 4,000 萬台，受整機成本上漲、終端售價調漲及消費、商務與教育需求疲弱影響，市場持續下行。品牌方面，華碩受惠部分 2027 年新機提前出貨，預期表現優於前季；台系代工廠則因中系業者搶單，整體出貨市佔降至 63.8%。</p>
+                            <span class="news-time">2026-12-08</span>
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#6d28d9; --cat-bg:rgba(109,40,217,0.06); --cat-border:rgba(109,40,217,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">⚙️</span>
+                        <span class="cat-label">上游廠商動態</span>
+                        <span class="cat-count">3</span>
+                    </div>
+                    <div class="cat-summary">消費性電子需求疲弱導致記憶體與面板供應鏈面臨降價庫存調節壓力</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">AI基礎設施與高階晶片技術的持續演進，將全面加速PC生態系的規格升級；華碩應藉此契機深化高階AI筆電布局，以鞏固其在高端市場的競爭優勢。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">面板漲價夢碎！集邦示警：明年初NB恐掀檯面下價格戰</h4>
+                                <a href="https://tw.news.yahoo.com/%E9%9D%A2%E6%9D%BF%E6%BC%B2%E5%83%B9%E5%A4%A2%E7%A2%8E-%E9%9B%86%E9%82%A6%E7%A4%BA%E8%AD%A6-%E6%98%8E%E5%B9%B4%E5%88%9Dnb%E6%81%90%E6%8E%80%E6%AA%AF%E9%9D%A2%E4%B8%8B%E5%83%B9%E6%A0%BC%E6%88%B0-123437795.html" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">受品牌控庫存、終端需求疲弱及零組件供應吃緊影響，三大應用面板 Q4 拉貨動能同步下滑，其中 NB 最弱，主要品牌拉貨量季減恐達 25% 以上；預估 12 月 TV、Monitor 及 NB 面板價格全面持平。展望 2027 年初，NB 需求仍不樂觀，面板廠可能透過檯面下優惠爭取訂單，進一步加劇價格競爭並影響市占與獲利表現。</p>
+                            <span class="news-time">2026-12-07</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">消費性記憶體年底調節來襲　訂單僅滿足6成、2027仍難見暴跌</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000777543_IIP6SAIX3VZS8T40FJHCO" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">消費性電子因前期提前拉貨及庫存調節，Q4需求轉弱，台系記憶體業者11月營收普遍月減。惟AI需求持續強勁、原廠庫存偏低且訂單滿足率僅約6成，預期2027年記憶體仍供不應求，價格維持高檔，漲幅雖收斂但難見下跌。</p>
+                            <span class="news-time">2026-12-10</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">NAND現貨價2週跌2成　手機、PC買氣轉弱促業者釋庫存</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=0000777516_4V24OV3623NX8G56OF0DS" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">NAND Flash受手機、PC需求轉弱及模組廠去化庫存影響，現貨價格於11月中下旬兩週內下跌約20%，惟PC用SSD合約價仍維持季增10%，漲幅較前季收斂。相較之下，企業級SSD需求仍受AI資料中心支撐，DRAM價格亦持續上漲，短期記憶體成本壓力尚未明顯緩解。</p>
+                            <span class="news-time">2026-12-09</span>
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#047857; --cat-bg:rgba(4,120,87,0.06); --cat-border:rgba(4,120,87,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">🏷️</span>
+                        <span class="cat-label">各品牌廠動態</span>
+                        <span class="cat-count">2</span>
+                    </div>
+                    <div class="cat-summary">PC市場逆風中宏碁展現強韌抗壓性蘋果則逆勢奪冠展現品牌新局</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">伴隨AI硬體架構與晶片規格升級，筆電產業正加速迎來高效能AI運算普及化；華碩應深化AI PC產品線布局，以精準掌握市場換機潮商機。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">PC市場遇逆風 宏碁子公司成最佳防風林</h4>
+                                <a href="https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=777563" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">宏碁集團前 11 月合併營收年增 24%，其中 PC 事業年增 20.9%，商用產品及平板表現尤佳；旗下 16 家子公司營收合計年增 48.1%，多元事業成為 PC 市場逆風下的營運支撐，惟公司提醒需留意近期庫存偏高風險。</p>
+                            <span class="news-time">2026-12-09</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">美PC市場大洗牌！蘋果靠MacBook Neo奪冠、宏碁逆勢爆發成黑馬</h4>
+                                <a href="https://www.techbang.com/posts/135600-apple-macbook-neo-tops-us-pc-market" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">Omdia 統計，2026 年 Q3 美國 PC 出貨量年減 13.6%，但受記憶體成本推升售價影響，營收逆勢成長 17%；低價機種出貨明顯下滑，高階產品占比則提升。品牌方面，Apple 受惠 MacBook Neo 以 22.6% 市佔登頂，Acer 出貨量亦逆勢成長 17.7%。</p>
+                            <span class="news-time">2026年12月11</span>
+                        </div>
+                        </div></div>
+</body>
+</html>
