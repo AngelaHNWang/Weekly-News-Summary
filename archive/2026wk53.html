@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026wk53 News Summary</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #f0f4f8;
+            color: #1e293b;
+            font-family: 'Noto Sans TC', system-ui, sans-serif;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        /* ── Header ── */
+        .page-header {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        }
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-shrink: 0;
+        }
+        .header-logo {
+            width: 28px; height: 28px;
+            background: #1e40af;
+            border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 0.85rem; font-weight: 800;
+        }
+        .header-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .header-subtitle {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        .history-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+        .week-pill {
+            display: inline-block;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid #cbd5e1;
+            color: #475569;
+            background: #f8fafc;
+            transition: all 0.15s;
+            white-space: nowrap;
+        }
+        .week-pill:hover { border-color: #1e40af; color: #1e40af; background: #eff6ff; }
+        .week-pill.active { background: #1e40af; color: #fff; border-color: #1e40af; }
+        .header-date { font-size: 0.72rem; color: #94a3b8; flex-shrink: 0; }
+
+        /* ── Grid ── */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            padding: 1rem 1.25rem 1.5rem;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+        .news-col {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            min-width: 0;
+        }
+
+        /* ── Cat header ── */
+        .cat-header {
+            background: #fff;
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-top: 3px solid var(--cat-color);
+        }
+        .cat-meta { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.4rem; }
+        .cat-icon { font-size: 1rem; line-height: 1; }
+        .cat-label { font-size: 0.7rem; font-weight: 800; letter-spacing: 1px; color: var(--cat-color); }
+        .cat-count {
+            margin-left: auto;
+            background: var(--cat-color); color: #fff;
+            font-size: 0.65rem; font-weight: 700;
+            padding: 0.1rem 0.45rem; border-radius: 12px;
+        }
+        .cat-summary { font-size: 0.82rem; font-weight: 600; color: #334155; line-height: 1.45; }
+
+        /* ── AI insight ── */
+        .ai-insight {
+            background: var(--cat-bg);
+            border: 1px solid var(--cat-border);
+            border-left: 3px solid var(--cat-color);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+        }
+        .ai-label { font-size: 0.65rem; font-weight: 800; color: var(--cat-color); letter-spacing: 0.8px; margin-bottom: 0.3rem; }
+        .ai-text { font-size: 0.8rem; color: #374151; line-height: 1.6; }
+
+        /* ── News items ── */
+        .news-item {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-left: 3px solid var(--cat-color);
+            border-radius: 8px;
+            padding: 0.7rem 0.85rem;
+            transition: box-shadow 0.15s, transform 0.15s;
+        }
+        .news-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.09); transform: translateY(-1px); }
+        .news-row {
+            display: flex; align-items: flex-start;
+            justify-content: space-between; gap: 0.4rem; margin-bottom: 0.35rem;
+        }
+        .news-title { font-size: 0.88rem; font-weight: 700; color: #1e293b; line-height: 1.4; flex: 1; }
+        .link-btn {
+            flex-shrink: 0;
+            background: var(--cat-bg); color: var(--cat-color);
+            border: 1px solid var(--cat-border);
+            padding: 0.15rem 0.45rem; border-radius: 4px;
+            font-size: 0.63rem; font-weight: 600;
+            text-decoration: none; white-space: nowrap; transition: all 0.15s;
+        }
+        .link-btn:hover { background: var(--cat-color); color: #fff; }
+        .news-body {
+            font-size: 0.78rem; color: #4b5563; line-height: 1.65;
+            display: -webkit-box; -webkit-line-clamp: 5;
+            -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .news-time {
+            display: inline-block; margin-top: 0.4rem;
+            font-size: 0.62rem; color: #94a3b8;
+            background: #f1f5f9; padding: 0.1rem 0.4rem; border-radius: 3px;
+        }
+        .no-news { font-size: 0.8rem; color: #94a3b8; padding: 0.5rem; }
+
+        /* ── Responsive ── */
+        @media (max-width: 1100px) { .news-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) {
+            .news-grid { grid-template-columns: 1fr; padding: 0.75rem; }
+            .page-header { flex-wrap: wrap; }
+        }
+        @media print { body { background: #fff; } .page-header { box-shadow: none; position: static; } }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <div class="header-brand">
+            <div class="header-logo">N</div>
+            <div>
+                <div class="header-title">ASUS News Intelligence</div>
+                <div class="header-subtitle">2026wk53 · PC 產業週報</div>
+            </div>
+        </div>
+        <div class="history-nav"><a href="2026wk53.html" class="week-pill active">2026wk53</a><a href="2026wk52.html" class="week-pill">2026wk52</a><a href="2026wk51.html" class="week-pill">2026wk51</a><a href="2026wk50.html" class="week-pill">2026wk50</a><a href="2026wk49.html" class="week-pill">2026wk49</a><a href="2026wk48.html" class="week-pill">2026wk48</a><a href="2026wk47.html" class="week-pill">2026wk47</a><a href="2026wk46.html" class="week-pill">2026wk46</a></div>
+        <div class="header-date">2026-12-28 更新</div>
+    </div>
+    <div class="news-grid"><div class="news-col" style="--cat-color:#b45309; --cat-bg:rgba(180,83,9,0.06); --cat-border:rgba(180,83,9,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">📈</span>
+                        <span class="cat-label">國際經濟</span>
+                        <span class="cat-count">2</span>
+                    </div>
+                    <div class="cat-summary">美中博弈牽動出口管制與貿易休戰輝達領軍美股強彈</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">美中貿易休戰延長與半導體股反彈雖有助於穩定AI筆電零組件供應鏈信心，但整體市場仍須密切關注晶片出口管制與高利率帶來的潛在成本壓力。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">川普擬簽出口管制現代化法案，郭明錤：美中博弈籌碼轉向執行權</h4>
+                                <a href="https://technews.tw/2026/12/28/trump-plans-to-sign-export-control-modernization-act/" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">川普擬簽署《2026年出口管制現代化法案》（S.6088），進一步制度化美國對中國AI晶片、雲端運算及半導體設備的出口管制，但行政部門仍保有個案審查與執行彈性，作為美中談判籌碼。後續需關注美方實際管制力道、中國反制措施，以及2027年1月美國國會是否提出更嚴格的先進AI晶片出口限制。</p>
+                            <span class="news-time">2026/12/28</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">美中貿易休戰延長至 7 月！輝達領軍半導體股強彈，美股三大指數全面收紅</h4>
+                                <a href="https://finance.technews.tw/2026/12/24/nvidia-leads-a-strong-rebound-in-semiconductor-stocks-all-three-major-u-s-indices-close-in-the-green/" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">美中雙方將貿易休戰期限延長至 7 月 10 日，短期緩解市場對貿易衝突升溫的疑慮，帶動美股及半導體族群反彈，輝達上漲 4.36%，AMD、博通亦同步走揚。然而，先進 AI 晶片出口管制仍存變數，加上美國通膨升溫、美債殖利率走高，後續市場仍面臨政策與利率風險。</p>
+                            
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#0369a1; --cat-bg:rgba(3,105,161,0.06); --cat-border:rgba(3,105,161,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">💻</span>
+                        <span class="cat-label">PC產業</span>
+                        <span class="cat-count">2</span>
+                    </div>
+                    <div class="cat-summary">PC產業面臨成本上揚與庫存過高雙重夾擊</div>
+                </div>
+                
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">科技通膨延續 高盛：PC 價明年再漲 10%</h4>
+                                <a href="https://money.udn.com/money/story/5612/9961340?dark_mode=1" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">AI 資料中心排擠記憶體供應，推升零組件成本，高盛預估 2027 年底前 PC 售價將再漲 10%、手機漲 5%，科技通膨壓力持續。由於記憶體成本占比提高，即使漲勢放緩，終端售價仍難回落，預期 2027 年 PC 價格將持續上漲，短期降價空間有限。</p>
+                            <span class="news-time">2026-12-25</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">大摩示警PC供應鏈庫存爆量！零組件庫存高出常態近八成 SSD採購踩煞車</h4>
+                                <a href="https://www.ctee.com.tw/news/20261221701358-430704" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">大摩調查指出，記憶體市場呈現分歧，SSD價格開始走跌、採購動能放緩，但DRAM因供應吃緊仍維持強勢；部分亞洲品牌廠則導入較低成本的eTT及翻新記憶體，以降低成本壓力。另一方面，PC品牌零組件庫存已升至8–10周（高於常態約80%），通路庫存亦高出40%–70%，供應鏈庫存同步攀升，後續採購動能恐受庫存去化影響。</p>
+                            <span class="news-time">2026-12-21</span>
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#6d28d9; --cat-bg:rgba(109,40,217,0.06); --cat-border:rgba(109,40,217,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">⚙️</span>
+                        <span class="cat-label">上游廠商動態</span>
+                        <span class="cat-count">2</span>
+                    </div>
+                    <div class="cat-summary">中國AI轉向華為晶片與記憶體暴跌顯示上游供應鏈面臨變局</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">由於本週上游廠商動態缺乏具體數據支援，目前尚無法確切評估其對整體筆記型電腦市場與華碩（ASUS）營運的實質影響，建議持續追蹤後續供應鏈與關鍵零組件的最新動向。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">DeepSeek 等中國 AI 加速轉向華為晶片，減輕輝達依賴</h4>
+                                <a href="https://technews.tw/2026/12/28/chinas-deepseek-moonshot-ai-adopt-huawei-chips-to-cut-nvidia-reliance/" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">美國持續收緊先進晶片出口管制，DeepSeek、Moonshot 等中國 AI 業者加速導入華為昇騰晶片，並從推論擴大至模型訓練，帶動國產 AI 半導體生態系發展。華為今年昇騰晶片出貨量已突破百萬顆，中國 AI 晶片市占逐步逼近輝達，但受限於 HBM 供應短缺，整體運算能力仍與輝達存在顯著差距。</p>
+                            <span class="news-time">2026/12/28</span>
+                        </div>
+                        
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">記憶體漲價神話破滅！NAND Flash兩周暴跌4成 DRAM也危險</h4>
+                                <a href="https://www.chinatimes.com/realtimenews/20261228000015-260410?chdtv" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">中國貿易商因庫存偏高及需求疲弱大舉拋售，帶動 NAND Flash 現貨價短短兩週下跌約 4 成，且跌勢已蔓延至 DRAM 現貨市場，DDR4、DDR5 及 RDIMM 均出現價格修正。隨買方延後採購、以消化庫存為主，加上長江存儲持續擴產，TrendForce 預估 2027 年 Q1 起 NAND 合約價將轉跌，記憶體漲價行情面臨反轉壓力。</p>
+                            <span class="news-time">2026-12-28</span>
+                        </div>
+                        </div><div class="news-col" style="--cat-color:#047857; --cat-bg:rgba(4,120,87,0.06); --cat-border:rgba(4,120,87,0.2);">
+                <div class="cat-header">
+                    <div class="cat-meta">
+                        <span class="cat-icon">🏷️</span>
+                        <span class="cat-label">各品牌廠動態</span>
+                        <span class="cat-count">1</span>
+                    </div>
+                    <div class="cat-summary">PC品牌廠庫存飆高跌價風險攀升</div>
+                </div>
+                
+                    <div class="ai-insight">
+                        <div class="ai-label">💡 AI 觀點</div>
+                        <div class="ai-text">由於本週相關新聞之AI分析暫缺，目前尚無法確切評估其對整體筆記型電腦市場與華碩（ASUS）營運之最新動態影響，建議持續關注產業鏈後續釋出的具體數據與市場動向。</div>
+                    </div>
+                    
+                        <div class="news-item">
+                            <div class="news-row">
+                                <h4 class="news-title">PC三巨頭庫存爆炸！華碩、宏碁、微星囤貨衝6,454億、年增近140％ 跌價風險攀升- 證券 - 工商時報</h4>
+                                <a href="https://www.ctee.com.tw/news/20261228700761-430201" target="_blank" class="link-btn">🔗 原文</a>
+                            </div>
+                            <p class="news-body">台灣PC三大品牌華碩（2357）、宏碁（2353）、微星（2377）為確保關鍵零組件供應，提前大舉採購記憶體及其他原物料，但在終端需求疲弱、伺服器出貨遞延的雙重影響下，庫存快速堆高。根據三家公司2026年第三季財報，合計庫存金額已達6,454億元，年增近140%，其中華碩庫存更暴增189.3%，成為市場關注焦點。記憶體漲價雖促使品牌提前囤貨，但若終端需求無法同步回升，龐大庫存恐成為PC產業2027年營運的新隱憂。</p>
+                            <span class="news-time">2026/12/28</span>
+                        </div>
+                        </div></div>
+</body>
+</html>
